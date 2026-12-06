@@ -231,7 +231,8 @@
             "group": "Products",
             "pages": [
               "api-reference/products/list",
-              "api-reference/products/create"
+              "api-reference/products/create",
+              "api-reference/products/update"
             ]
           },
           {
