@@ -2340,6 +2340,18 @@
                       "type": "string",
                       "example": "product_12345abcde"
                     },
+                    "name": {
+                      "type": "string",
+                      "example": "Sales Engagement Pro"
+                    },
+                    "description": {
+                      "type": "string",
+                      "example": "AI-powered sales engagement platform for outbound teams."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
                     "message": {
                       "type": "string",
                       "example": "Product created successfully"
@@ -2371,6 +2383,103 @@
           },
           "403": {
             "description": "Forbidden - limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{productId}": {
+      "put": {
+        "summary": "Update Product",
+        "description": "Partially updates an existing product (offering) belonging to the authenticated team",
+        "operationId": "updateProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "The product (offering) ID to update",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Product fields to update (at least one of name or description is required)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Product updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "example": "product_12345abcde"
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Sales Engagement Pro"
+                    },
+                    "description": {
+                      "type": "string",
+                      "example": "Updated offering description."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Product updated successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Offering not found in this workspace",
             "content": {
               "application/json": {
                 "schema": {
@@ -4969,12 +5078,32 @@
           "name": {
             "type": "string",
             "minLength": 3,
+            "maxLength": 100,
             "example": "Sales Engagement Pro"
           },
           "description": {
             "type": "string",
             "minLength": 10,
+            "maxLength": 20000,
             "example": "Sales Engagement Pro is an AI-powered platform that helps sales teams automate and optimize their outreach efforts. The solution includes multi-channel communication capabilities, personalized messaging at scale, advanced analytics, and CRM integration.\n\nKey benefits include:\n- 3x increase in response rates compared to traditional outreach\n- 70% reduction in time spent on manual follow-ups\n- Seamless integration with existing CRM systems\n- Real-time insights on prospect engagement\n- Smart prioritization of high-potential leads\n\nOur customers typically see ROI within the first 60 days and experience a 40% increase in sales pipeline generation."
+          }
+        }
+      },
+      "UpdateProductRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100,
+            "example": "Sales Engagement Pro v2"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 20000,
+            "example": "Updated offering description highlighting new AI workflows and measurable ROI."
           }
         }
       },
