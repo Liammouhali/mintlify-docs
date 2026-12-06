@@ -240,9 +240,9 @@ When a limit is reached, your assistant tells you when the next search frees up.
 
 ---
 
-## Available Tools (54)
+## Available Tools (56)
 
-The MCP server provides 54 tools organized by category. The four Lead Finder tools are described above.
+The MCP server provides 56 tools organized by category. The four Lead Finder tools are described above.
 
 ### Agents (5 tools)
 
@@ -295,13 +295,15 @@ Manage leads and conversations. To find new people to contact, use the [Lead Fin
   Use `customData` for freeform outreach context unique to that lead — for example the intent signal, post they engaged with, or research note that explains why you are contacting them now. The agent injects it into openers, replies, and follow-ups whenever the prompt includes `{{customData}}`.
 </Note>
 
-### Products (1 tool)
+### Products / Offerings (3 tools)
 
-View products/services for campaigns.
+Create, view, and edit offerings (products/services) promoted in campaigns.
 
 | Tool | Description |
 |------|-------------|
-| `list_products` | List all products available for outreach |
+| `list_products` | List all offerings (products) available for outreach |
+| `create_product` | Create a new offering with `name` (3-100 chars) and `description` (10-20,000 chars) |
+| `update_product` | Partially update an existing offering's `name` and/or `description` in the connected workspace |
 
 ### Prompts (3 tools)
 
@@ -640,7 +642,7 @@ Tool errors are returned in MCP format:
   </Accordion>
 
   <Accordion title="Tool not found">
-    - The MCP server has 54 tools — some operations (like agent creation) require the dashboard
+    - The MCP server has 56 tools — some operations (like agent creation) require the dashboard
     - Use `verify_api_key` to confirm your connection is working
   </Accordion>
 
