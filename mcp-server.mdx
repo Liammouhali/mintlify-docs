@@ -236,7 +236,7 @@ When a limit is reached, your assistant tells you when the next search frees up.
 | `find_leads` | Search for people from a plain-language description, refine a search, or get the next page. Returns ranked matches, starts the LinkedIn and web search when needed, and shows how many searches you have left today |
 | `get_lead_search` | Read-only. Collects the extra LinkedIn and web results as they arrive, and follows the import after you send people to a campaign. Waits on the server for up to 25 seconds per call |
 | `find_more_leads` | The dashboard's **Find more leads** for an existing search: runs one more LinkedIn and web round with the same criteria once the previous one is done. Returns the people already found, so `get_lead_search` then shows only the new ones. Uses one LinkedIn and web search only when a round actually runs; up to 5 extra rounds per search |
-| `add_leads_to_campaign` | Sends the people you picked (or the top N matches) from a search into a campaign. People already contacted by that campaign and people on your Do Not Contact list are skipped. A search can be sent once; start a new search for different people |
+| `add_leads_to_campaign` | Sends the people you picked (or the top N matches) from a search into a campaign, or into a campaign group (`groupId`, when your workspace has campaign groups), where each person goes to one campaign by the group's split. People already contacted by that campaign and people on your Do Not Contact list are skipped. A search can be sent once; start a new search for different people |
 
 ---
 
@@ -356,7 +356,7 @@ Manage leads and conversations. To find new people to contact, use the [Lead Fin
 
 _Needs Campaign groups (on by default)._
 
-Several [campaigns](/guides/campaign-groups/campaign-groups), each on its own LinkedIn profile, sharing one pool of people. Pass a group's id as `groupId` to `add_prospect` or `add_prospects_batch` to split leads across it.
+Several [campaigns](/guides/campaign-groups/campaign-groups), each on its own LinkedIn profile, sharing one pool of people. Pass a group's id as `groupId` to `add_prospect`, `add_prospects_batch` or `add_leads_to_campaign` to split leads across it.
 
 | Tool | Description |
 |------|-------------|
