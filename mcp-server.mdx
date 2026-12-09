@@ -240,11 +240,57 @@ When a limit is reached, your assistant tells you when the next search frees up.
 
 ---
 
-## Available Tools (56)
+## Available Tools
 
-The MCP server provides 56 tools organized by category. The four Lead Finder tools are described above.
+The MCP server provides up to 130 tools organized by category. The four Lead Finder tools are described above.
 
-### Agents (5 tools)
+<Note>
+  **The tool list is tailored to your workspace.** Tools for a feature that is switched off for your workspace are not listed, beta features appear only once Kakiyo turns them on for you, and agency tools appear only for agency workspaces. Tools that act as you, such as approving an email draft, need the OAuth connection (sign in with your Kakiyo account), not an API key. Start a session with `get_workspace_context` to see what is available.
+</Note>
+
+### Which tools your workspace gets
+
+| Tools | Shown when |
+|------|-------------|
+| Campaign groups | Campaign groups is on (default) |
+| Monitors | Monitors is on (default) and the workspace has an active trial or subscription |
+| Lead magnets | Monitors and Lead magnets are on (default) |
+| Lead Finder | Searches is on (default) and the workspace has an active trial or subscription |
+| Campaign actions | Campaign actions is on (default) |
+| Webhooks | Webhooks is on (default) |
+| CRM integrations | Integrations is on (default) |
+| Sales Navigator tools | Sales Navigator import is on (default) |
+| Email outreach | Email outreach (beta) is on for your workspace. Sending and choosing a mailbox need OAuth |
+| Calendars | Calendar integrations (beta) is on for your workspace. Matching bookings and creating meeting types need OAuth |
+| Lead showcase | Lead showcase (beta) and Campaign actions are on |
+| Client workspaces | Agency workspaces (creating one needs the agency plan) |
+| Everything else | Always |
+
+If your assistant still shows a tool that was switched off, calling it returns `feature_unavailable` (or `user_required` for API keys) and changes nothing.
+
+### When a feature is switched on or off
+
+Your assistant keeps the tool list it loaded and does not pick up changes on its own right away:
+
+| Assistant | How to refresh |
+|------|-------------|
+| Claude (web, desktop, mobile) | Disconnect and reconnect the Kakiyo connector in Settings → Connectors. Otherwise Claude refreshes the list by itself after its cache expires, which can take from about an hour to a day |
+| ChatGPT (Business, Enterprise) | With **Use dynamic tools** on, each connection discovers its own Kakiyo tools. Otherwise ChatGPT uses one snapshot of the tools for the whole ChatGPT workspace, taken from the admin's connection: an admin refreshes it in Admin Console → Plugins → Manage Legacy Apps → ••• next to the app → Tool control → Refresh |
+| Cursor | Quit Cursor completely and reopen it. Reload, toggling the server off and on, or signing in again keeps the old list |
+| Claude Code, VS Code and other clients that follow tool list updates | Start a new session; reconnect the server if the list still looks old |
+
+
+<Note>
+  The MCP never deletes groups, monitor sources, rules, lead magnets, actions or templates: it pauses or disables them. Removing them, connecting LinkedIn profiles, mailboxes, calendars or CRMs, and billing stay in the dashboard.
+</Note>
+
+### Workspace (1 tool)
+
+| Tool | Description |
+|------|-------------|
+| `get_workspace_context` | Workspace name and plan, how you are connected (OAuth person and role, or API key), and which features are switched on |
+
+### Agents (6 tools)
 
 Manage your LinkedIn automation agents.
 
@@ -255,26 +301,29 @@ Manage your LinkedIn automation agents.
 | `update_agent` | Modify working hours, daily limits, or behavior settings |
 | `pause_agent` | Temporarily stop an agent from working |
 | `resume_agent` | Restart a paused agent |
+| `relaunch_agent` | Bring back an ended LinkedIn profile (needs a free slot; usually signed in again from the dashboard) |
 
 <Note>
   Agent creation and setup require the dashboard for security (credentials handling).
 </Note>
 
-### Campaigns (7 tools)
+### Campaigns (9 tools)
 
 Create and manage outreach campaigns.
 
 | Tool | Description |
 |------|-------------|
 | `list_campaigns` | List all campaigns with status and prospect counts |
-| `list_campaign_groups` | List [campaign groups](/guides/campaign-groups/campaign-groups) (beta) with each campaign's weight and group results. Pass a group's id as `groupId` to `add_prospect` or `add_prospects_batch` |
 | `get_campaign_stats` | Get performance metrics (total prospects, left to invite, responses, qualified leads, etc.) |
 | `create_campaign` | Create a new campaign with product, prompt, and agent |
-| `update_campaign` | Modify campaign name or variables |
+| `get_campaign` | Full campaign settings: profile, offering, Instructions, variables, Sequence only mode, qualification, group |
+| `update_campaign` | Modify campaign name or variables (for example `goalLink`) |
+| `update_campaign_settings` | Change the offering, the Instructions, Sequence only / Autopilot mode, automatic qualification and its criteria, and whether saved LinkedIn interactions go into the AI prompt |
+| `update_team_qualification` | Workspace-wide automatic qualification and default criteria (owners and admins) |
 | `pause_campaign` | Stop a campaign from sending messages |
 | `resume_campaign` | Restart a paused campaign |
 
-### Prospects (10 tools)
+### Prospects (18 tools)
 
 Manage leads and conversations. To find new people to contact, use the [Lead Finder tools](#find-leads-from-your-ai-assistant).
 
@@ -290,10 +339,106 @@ Manage leads and conversations. To find new people to contact, use the [Lead Fin
 | `resume_prospect` | Resume a paused conversation |
 | `qualify_prospect` | Mark a prospect as qualified |
 | `update_prospect_custom_data` | Update or clear `customData` on an existing conversation (`{{customData}}` in prompts; max 3000 chars; empty string clears) |
+| `add_prospects_round_robin` | Spread a list evenly across 2-25 campaigns |
+| `get_import_status` | Progress of a batch or round-robin import |
+| `import_sales_navigator` | Import 100, 250 or 500 people from a Sales Navigator search |
+| `list_sales_navigator_imports` | Sales Navigator imports of a campaign and their runs |
+| `continue_sales_navigator_import` | Import the next batch of a search, or retry a failed run |
+| `update_conversation_status` | Mark a conversation unqualified, or reopen it |
+| `list_conversation_tags` | Tags used in your inbox |
+| `set_conversation_tags` | Replace a conversation's tags |
 
 <Note>
   Use `customData` for freeform outreach context unique to that lead — for example the intent signal, post they engaged with, or research note that explains why you are contacting them now. The agent injects it into openers, replies, and follow-ups whenever the prompt includes `{{customData}}`.
 </Note>
+
+### Campaign groups (9 tools)
+
+_Needs Campaign groups (on by default)._
+
+Several [campaigns](/guides/campaign-groups/campaign-groups), each on its own LinkedIn profile, sharing one pool of people. Pass a group's id as `groupId` to `add_prospect` or `add_prospects_batch` to split leads across it.
+
+| Tool | Description |
+|------|-------------|
+| `list_campaign_groups` / `get_campaign_group` | Groups, their campaigns with weights, settings and results |
+| `preview_campaign_group` | Check that campaigns can join a group and how many people they share |
+| `create_campaign_group` | Create a group from existing campaigns with a percentage split, e.g. 50/30/20 |
+| `update_campaign_group` | Rename, pause or resume, change settings and plays, or change the split |
+| `add_campaigns_to_group` | Add campaigns to a group, keeping the current ones |
+| `get_group_lead` | A person's record in the group: every conversation and which one is active |
+| `set_group_lead_owner` | Make another of the person's conversations the active one |
+| `stop_group_lead` | Stop all outreach to one person across the group |
+
+### Sequences (6 tools)
+
+| Tool | Description |
+|------|-------------|
+| `list_sequence_templates` | Standard and saved sequences (LinkedIn, email, or both) |
+| `get_campaign_sequence` | A campaign's draft and published sequence |
+| `save_campaign_sequence` | Save a draft from a template or a sequence graph |
+| `publish_campaign_sequence` | Make the draft the live sequence (its LinkedIn follow-ups go into the Instructions) |
+| `create_sequence_template` / `update_sequence_template` | Save a sequence as a template, rename it |
+
+### Monitors and lead magnets (17 tools)
+
+_Needs Monitors (on by default) and an active trial or subscription; lead magnet tools also need Lead magnets._
+
+Watch LinkedIn profiles and company pages and route the people who engage to your campaigns. Changes need a team owner or admin.
+
+| Tool | Description |
+|------|-------------|
+| `get_monitors_overview` / `update_monitor_settings` | On/off, your ICP and minimum fit score, feed summary |
+| `list_monitor_sources` / `add_monitor_sources` / `update_monitor_source` | Watched profiles and companies; add, pause, resume or rename |
+| `list_monitor_rules` / `create_monitor_rule` / `update_monitor_rule` / `reorder_monitor_rules` / `preview_monitor_rule` | Routing rules (who goes to which campaign or group) |
+| `replay_monitor_rules` | Apply the rules to the last 14 days of engagement |
+| `list_monitor_feed` / `add_monitor_leads` | People who engaged, and sending them to a campaign or group |
+| `list_lead_magnets` / `create_lead_magnet` / `update_lead_magnet` / `list_own_posts` | Resources the AI shares with people who comment on your posts |
+
+### Campaign actions (4 tools)
+
+_Needs Campaign actions (on by default)._
+
+| Tool | Description |
+|------|-------------|
+| `list_campaign_actions` / `create_campaign_action` / `update_campaign_action` | Outside events (a demo booked, a form filled) your tools report by signed webhook; the signing secret is shown only in the dashboard |
+| `list_conversation_actions` | Actions done for one conversation |
+
+### Email outreach (beta, 9 tools)
+
+_Needs the Email outreach beta. Approving or skipping drafts and choosing a campaign's mailbox need the OAuth connection._
+
+| Tool | Description |
+|------|-------------|
+| `list_mailboxes` | Connected mailboxes and email credits |
+| `get_campaign_email_settings` / `update_campaign_email_settings` | Mailbox and review/autopilot mode of a campaign |
+| `list_email_drafts` / `edit_email_draft` / `review_email_draft` / `approve_all_email_drafts` | Review queue: edit, approve (sends a real email), skip or resend |
+| `get_conversation_email` / `update_email_thread` | A conversation's email thread; label, archive, mark read |
+
+### Calendars (beta, 5 tools)
+
+_Needs the Calendar integrations beta. `create_meeting_type` and `match_booking` need the OAuth connection._
+
+| Tool | Description |
+|------|-------------|
+| `list_calendars` / `list_meeting_types` / `create_meeting_type` | Connected Calendly and Cal.com calendars and their meeting types |
+| `list_calendar_bookings` / `match_booking` | Bookings of a conversation, unmatched bookings, and matching them |
+
+### CRM integrations (4 tools)
+
+_Needs Integrations (on by default)._
+
+| Tool | Description |
+|------|-------------|
+| `list_crm_integrations` / `get_crm_integration_status` | Connected HubSpot and Pipedrive and their health |
+| `update_crm_integration_settings` / `sync_crm_integration` | Change sync settings, push prospects now |
+
+### Lead showcase (beta, 2 tools)
+
+_Needs the Lead showcase beta and Campaign actions._
+
+| Tool | Description |
+|------|-------------|
+| `get_lead_showcase` / `retry_lead_showcase` | Progress of a showcase campaign, retry failed pages |
 
 ### Products / Offerings (3 tools)
 
@@ -305,7 +450,7 @@ Create, view, and edit offerings (products/services) promoted in campaigns.
 | `create_product` | Create a new offering with `name` (3-100 chars) and `description` (10-20,000 chars) |
 | `update_product` | Partially update an existing offering's `name` and/or `description` in the connected workspace |
 
-### Prompts (3 tools)
+### Prompts (4 tools)
 
 Read and patch AI message templates.
 
@@ -313,6 +458,7 @@ Read and patch AI message templates.
 |------|-------------|
 | `list_prompts` | List prompt templates (id, name, type, model only — no section text) |
 | `get_prompt` | Get one prompt as sections (`context`, `firstMessage`, `followUps` or `comment`) plus update guidelines. Call this before `update_prompt` |
+| `create_prompt` | Create LinkedIn Instructions (`Messages` or `Comment`) from the Kakiyo default |
 | `update_prompt` | Patch those sections. Omitted fields stay stored. `followUps` replaces the whole array (max 3; `delay` is 1-30 days after the previous message). A 4th follow-up is rejected |
 
 <Note>
@@ -351,7 +497,9 @@ View available AI models.
 |------|-------------|
 | `list_models` | List AI models available for message generation |
 
-### Webhooks (5 tools)
+### Webhooks (6 tools)
+
+_Needs Webhooks (on by default)._
 
 Configure event notifications.
 
@@ -362,8 +510,9 @@ Configure event notifications.
 | `update_webhook` | Modify webhook URL, events, or status |
 | `delete_webhook` | Remove a webhook |
 | `list_webhook_events` | List available event types |
+| `test_webhook` | Send a test event to your subscribed webhooks |
 
-### Do Not Contact (4 tools)
+### Do Not Contact (5 tools)
 
 Manage your blocklist.
 
@@ -371,10 +520,13 @@ Manage your blocklist.
 |------|-------------|
 | `list_dnc` | List all blocked LinkedIn URLs |
 | `add_dnc` | Block a profile from all campaigns |
+| `add_dnc_batch` | Block up to 500 profiles or whole companies at once |
 | `remove_dnc` | Unblock a profile |
 | `check_dnc` | Check if a URL is blocked |
 
 ### Workspaces - Agency (7 tools)
+
+_Agency workspaces only; `create_workspace` needs the agency plan._
 
 <Info>
   **Agency Plan Required** - Workspace tools are only available on Agency plans.
