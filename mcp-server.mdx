@@ -242,7 +242,7 @@ When a limit is reached, your assistant tells you when the next search frees up.
 
 ## Available Tools
 
-The MCP server provides up to 130 tools organized by category. The four Lead Finder tools are described above.
+The MCP server provides 130+ tools organized by category. The four Lead Finder tools are described above.
 
 <Note>
   **The tool list is tailored to your workspace.** Tools for a feature that is switched off for your workspace are not listed, beta features appear only once Kakiyo turns them on for you, and agency tools appear only for agency workspaces. Tools that act as you, such as approving an email draft, need the OAuth connection (sign in with your Kakiyo account), not an API key. Start a session with `get_workspace_context` to see what is available.
@@ -260,7 +260,7 @@ The MCP server provides up to 130 tools organized by category. The four Lead Fin
 | Webhooks | Webhooks is on (default) |
 | CRM integrations | Integrations is on (default) |
 | Sales Navigator tools | Sales Navigator import is on (default) |
-| Email outreach | Email outreach (beta) is on for your workspace. Sending and choosing a mailbox need OAuth |
+| Email outreach and Mailbox Health | Email outreach (beta) is on for your workspace. Choosing a mailbox, reviewing drafts, requesting a health check and changing the daily target need OAuth |
 | Calendars | Calendar integrations (beta) is on for your workspace. Matching bookings and creating meeting types need OAuth |
 | Lead showcase | Lead showcase (beta) and Campaign actions are on |
 | Client workspaces | Agency workspaces (creating one needs the agency plan) |
@@ -403,16 +403,23 @@ _Needs Campaign actions (on by default)._
 | `list_campaign_actions` / `create_campaign_action` / `update_campaign_action` | Outside events (a demo booked, a form filled) your tools report by signed webhook; the signing secret is shown only in the dashboard |
 | `list_conversation_actions` | Actions done for one conversation |
 
-### Email outreach (beta, 9 tools)
+### Email outreach (beta, 12 tools)
 
-_Needs the Email outreach beta. Approving or skipping drafts and choosing a campaign's mailbox need the OAuth connection._
+_Requires the Email outreach beta. [Connect Gmail in Accounts](/guides/email/email-channel#connect-gmail) to start automatic warm-up. Disconnecting the mailbox stops warm-up._
 
 | Tool | Description |
 |------|-------------|
-| `list_mailboxes` | Connected mailboxes and email credits |
+| `list_mailboxes` | Mailbox IDs, connection and warm-up status, campaign targets, today's usage and email credits |
+| `get_mailbox_health` | For a `mailboxId`, read `warmup.ready`, the reason, last check, DNS and send/receive checks, seven-day delivery metrics and warm-up limits. See `dailyCap` (campaign target), `capToday` (today's allowance), `sentToday` and `rampDay` separately |
+| `recheck_mailbox_dns` | Queue a background setup check. Read `warmup.nextRecheckAt` before requesting another one |
+| `update_mailbox_volume` | Change the daily campaign target shared by all campaigns on the mailbox. Read health first, explain the change and risks, then get explicit confirmation |
 | `get_campaign_email_settings` / `update_campaign_email_settings` | Mailbox and review/autopilot mode of a campaign |
 | `list_email_drafts` / `edit_email_draft` / `review_email_draft` / `approve_all_email_drafts` | Review queue: edit, approve (sends a real email), skip or resend |
 | `get_conversation_email` / `update_email_thread` | A conversation's email thread; label, archive, mark read |
+
+To change a target, pass `mailboxId`, `confirmed: true` and `expectedCap` equal to the latest `capToday` (0–30). Use `rampEnabled: false` with `dailyCap` (1–30) for a custom target, or `rampEnabled: true` without `dailyCap` to restore 20/day. If the limit changed, read it again and ask for confirmation again.
+
+Both options keep [mailbox readiness and campaign ramp-up](/guides/email/warm-up-and-ramp-up) in place. For example, a mailbox with a target of 25 can have `capToday` of 0 while warming up and 5 on its first sending day.
 
 ### Calendars (beta, 5 tools)
 
@@ -794,7 +801,7 @@ Tool errors are returned in MCP format:
   </Accordion>
 
   <Accordion title="Tool not found">
-    - The MCP server has 56 tools — some operations (like agent creation) require the dashboard
+    - Connecting, reconnecting and disconnecting accounts require the dashboard
     - Use `verify_api_key` to confirm your connection is working
   </Accordion>
 

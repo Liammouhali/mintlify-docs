@@ -94,7 +94,8 @@
           {
             "group": "Email (Beta)",
             "pages": [
-              "guides/email/email-channel"
+              "guides/email/email-channel",
+              "guides/email/warm-up-and-ramp-up"
             ]
           },
           {

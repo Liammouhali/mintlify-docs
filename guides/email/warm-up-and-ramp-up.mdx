@@ -1,0 +1,146 @@
+---
+title: "Email warm-up and ramp-up"
+sidebarTitle: "Warm-up and ramp-up"
+description: "Learn when you can start emailing prospects, why your daily limit changes and how to improve deliverability."
+---
+
+You've connected Gmail and set a target of 20 emails a day. Why does **Today's limit** say **0**?
+
+We wait until your mailbox is **Ready** before emailing prospects. Then we start with up to **5 campaign emails a day** and increase the limit gradually. This helps build your sender reputation and reduces the risk of landing in Spam.
+
+<CardGroup cols={2}>
+  <Card title="Warm-up" icon="fire" href="#how-warm-up-works">
+    Starts when you connect Gmail. Your mailbox exchanges emails and replies with other participating mailboxes.
+  </Card>
+  <Card title="Ramp-up" icon="chart-line" href="#how-campaign-ramp-up-works">
+    Starts with your first campaign send. Your daily limit grows on days you email prospects.
+  </Card>
+</CardGroup>
+
+## How warm-up works
+
+Email providers use your sending history to help decide where to put new messages. A sudden jump in volume can look unusual, especially for a new mailbox.
+
+We start with a few automatic exchanges and gradually increase the volume. Warm-up emails can match your campaign's language and subject matter. We use the delivery results to check whether your mailbox can start outreach and handle more volume.
+
+**Warm-up continues alongside your campaigns.** It starts even before you link a campaign and keeps running if you pause or remove one.
+
+<Tip>
+  Connect your mailbox while you build your prospect list. Warm-up emails never go to prospects. They use no AI or email credits and stay separate from campaign limits, results and sending days.
+</Tip>
+
+## When can I email prospects?
+
+Open **Accounts** and select the mailbox. **Connected** means Gmail has granted access. **Ready** in **Mailbox health** means the mailbox can send campaign emails.
+
+**There's no fixed waiting period.** We check that the mailbox can send and receive, that the required domain checks pass and that recent warm-up activity shows **zero bounces**.
+
+The report covers the last seven complete days (UTC). A new mailbox can be ready sooner if we have enough data. Today's activity appears after the UTC day ends.
+
+<Frame caption="This mailbox is ready. The figures describe warm-up emails only.">
+  <img src="/images/email/warm-up-delivery.png" alt="Ready mailbox with 156 warm-up emails sent, 98.72% delivered, 1.28% in Spam and 0% bounced." width="490" />
+</Frame>
+
+### Read your delivery report
+
+In this example, **154 of 156** warm-up emails reached a folder outside Spam. Two landed in Spam and none bounced.
+
+| Metric | What it tells you |
+| --- | --- |
+| **Sent** | How many warm-up emails went out during the reporting window. |
+| **Delivered** | The percentage that arrived outside Spam, including tabs like Promotions. |
+| **Spam** | The percentage that landed in Spam. If it rises, we can hold the next limit increase. |
+| **Bounced** | The percentage that couldn't be delivered. We wait for a bounce-free report before allowing outreach. |
+
+These figures help you spot changes in mailbox health. Campaign results depend on your audience and message, too. Even 100% delivered in warm-up can't guarantee that a prospect's email will land in the inbox or the Primary tab.
+
+## How campaign ramp-up works
+
+Under **Campaign sending**, compare your **Target** with **Today's limit**. The target is the most you want to send per day. Today's limit is the most the mailbox can send at its current stage, shared across all its campaigns.
+
+<Frame caption="Day 9: the target is 30, today's limit is 20 and 7 have gone out. All campaigns together can send up to 13 more today.">
+  <img src="/images/email/campaign-sending.png" alt="Campaign sending chart highlighting days 8–12 at 20 emails per day, with a target of 30 from day 13." width="490" />
+</Frame>
+
+### Daily campaign limits
+
+The default target is **20 emails a day**. Here's how the limit grows when delivery stays healthy.
+
+| Sending days | Campaign emails per day |
+| --- | --- |
+| 1–2 | Up to **5** |
+| 3–5 | Up to **10** |
+| 6–7 | Up to **15** |
+| 8–12 | Up to **20** |
+| 13 onward | **20** by default, up to **30** if you raise the target |
+
+We count a **sending day** when we confirm at least one campaign email went out that day (UTC). Sending five emails on Monday still counts as one day. Idle days, warm-up emails and days on hold don't advance the schedule.
+
+<Tip>
+  **What if you skip the weekend?** Your first campaign emails go out on Friday. You send nothing on Saturday or Sunday. Monday is day 2, with up to 5 emails. If you send on Monday, Tuesday is day 3, with up to 10.
+</Tip>
+
+### Change your daily target
+
+1. Go to **Accounts** and select your mailbox.
+2. Under **Campaign sending**, select the pencil next to **Target**.
+3. Enter a whole number from **1 to 30**. Check the updated chart, then select **Save target**.
+
+Set a lower target, such as **12**, and your limit grows from 5 to 10 to 12, then stays there. Raise the target to **25** and you keep your progress and today's send count. The earliest you can send 25 is sending day 13.
+
+<Accordion title="Why does a target of 25 show a warm-up limit of 50?">
+  Warm-up has its own daily maximum: twice your campaign target, with a minimum of 5. A target of 25 allows up to 50 separate warm-up emails. Actual warm-up volume starts small and grows gradually.
+
+  <Frame>
+    <img src="/images/email/daily-target.png" alt="Daily campaign target set to 25 with a separate warm-up limit of 50 per day." width="448" />
+  </Frame>
+
+  With the default target of 20, you may see **Max 40/day** for warm-up while your first campaign sending day allows just **5**. Those five places are all available for prospects.
+</Accordion>
+
+## Why is sending on hold?
+
+If your status is **Ready** and only **limit increases** are on hold, you can keep sending up to today's limit. We wait for delivery to recover before raising it. If the mailbox loses readiness, the campaign limit drops to **0**, even for approved drafts.
+
+<AccordionGroup>
+  <Accordion title="Starting warm-up, Checking setup or Warming up">
+    Leave the mailbox connected. We're setting it up, checking that it can send and receive, or collecting delivery data. If you see a bounce, we need a new reporting window with zero bounces. Today's activity appears after the UTC day ends.
+  </Accordion>
+  <Accordion title="Action needed">
+    Read the reason under **Mailbox health**. If a check failed, open **Mailbox setup** and follow the guidance beside that check.
+
+    <Frame caption="Here, the domain administrator needs to check DKIM and DMARC.">
+      <img src="/images/email/mailbox-setup.png" alt="Mailbox setup with warnings for DKIM and DMARC and a Check again button." width="380" />
+    </Frame>
+
+    - **Send & receive:** Send a test message in Gmail and check that a reply arrives.
+    - **SPF, DKIM or DMARC:** Ask your domain administrator to check how your domain authorizes and signs outgoing mail and handles messages that fail authentication.
+    - **MX:** Ask your administrator to check that incoming mail routes to the right place.
+    - **Blocklists:** [Contact support](mailto:support@kakiyo.com) with the mailbox address and the warning.
+
+    Google manages domain records for personal Gmail addresses. After a fix, select **Check again**. The check runs in the background. You can request another one after three hours.
+  </Accordion>
+  <Accordion title="Needs reconnecting">
+    Ask the person who connected the mailbox to choose **Reconnect** in **Accounts** and grant Gmail access again. A mailbox connected before automatic warm-up may need this once.
+  </Accordion>
+  <Accordion title="Warm-up paused or Status unavailable">
+    Check the reason and **Last checked** time. We normally refresh mailbox health every 45 minutes. If we can't confirm readiness within two hours of the last successful check, we pause outreach until a fresh check passes. If the status persists, [contact support](mailto:support@kakiyo.com).
+  </Accordion>
+  <Accordion title="Will my campaign catch up on missed emails?">
+    If email is the only option, outreach waits for readiness. If an eligible LinkedIn step can run, we skip the unavailable email and its dependent steps for that prospect. Skipped messages aren't sent later. [See how this affects your sequence](/guides/email/email-channel#what-happens-while-email-is-on-hold).
+  </Accordion>
+  <Accordion title="Can I stop warm-up separately?">
+    Warm-up is part of the Gmail connection. To stop it, [disconnect your mailbox](/guides/email/email-channel#disconnect-and-delete-your-data). This also stops campaign sending from that mailbox.
+  </Accordion>
+</AccordionGroup>
+
+## How to improve deliverability
+
+- **Keep your list current.** Start with people who have a clear reason to hear from you. Check for outdated roles and addresses before reusing an old list.
+- **Give recipients a reason to reply.** Mention a relevant detail, explain why you're reaching out and ask one clear question.
+- **Make it easy to opt out.** Turn on **Add an opt-out line** in **Email delivery** so people know they can reply “stop.”
+- **Check delivery before increasing volume.** If more messages land in Spam, keep your target steady and check **Mailbox setup** before raising it. Recheck after changes to your domain.
+
+<Card title="Set up your first email campaign" icon="envelope" href="/guides/email/email-channel#turn-on-email-for-a-campaign">
+  Link a mailbox, choose your approval settings and see how replies work across email and LinkedIn.
+</Card>
