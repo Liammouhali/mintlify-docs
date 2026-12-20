@@ -72,7 +72,11 @@ The default target is **20 emails a day**. Here's how the limit grows when deliv
 | 3–5 | Up to **10** |
 | 6–7 | Up to **15** |
 | 8–12 | Up to **20** |
-| 13 onward | **20** by default, up to **30** if you raise the target |
+| 13–17 | Up to **30** |
+| 18–22 | Up to **40** |
+| 23 onward | Up to **50** |
+
+The limit never exceeds your target. Before it rises above 20, 30 or 40, you need five sending days at that stage with a target at least that high. A lower target won't build up days toward the next increase.
 
 We count a **sending day** when we confirm at least one campaign email went out that day (UTC). Sending five emails on Monday still counts as one day. Idle days, warm-up emails and days on hold don't advance the schedule.
 
@@ -84,7 +88,12 @@ We count a **sending day** when we confirm at least one campaign email went out 
 
 1. Go to **Accounts** and select your mailbox.
 2. Under **Campaign sending**, select the pencil next to **Target**.
-3. Enter a whole number from **1 to 30**. Check the updated chart, then select **Save target**.
+3. Choose **20** (default), **25** or **30**, or select **Custom** to enter a whole number from **1 to 50**.
+4. Select **Save target** for up to 30. For a higher target, select **Review target** and read the warning before confirming.
+
+<Warning>
+  We don't recommend sending more than 30 cold emails a day per mailbox. Higher volumes can damage your domain's reputation and cause more emails to land in spam. Only consider a higher target if your domain is fully warmed up and has a strong sending reputation. A target of 50 requests up to 100 separate warm-up emails per day.
+</Warning>
 
 Set a lower target, such as **12**, and your limit grows from 5 to 10 to 12, then stays there. Raise the target to **25** and you keep your progress and today's send count. The earliest you can send 25 is sending day 13.
 

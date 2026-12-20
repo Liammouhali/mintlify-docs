@@ -417,7 +417,7 @@ _Requires the Email outreach beta. [Connect Gmail in Accounts](/guides/email/ema
 | `list_email_drafts` / `edit_email_draft` / `review_email_draft` / `approve_all_email_drafts` | Review queue: edit, approve (sends a real email), skip or resend |
 | `get_conversation_email` / `update_email_thread` | A conversation's email thread; label, archive, mark read |
 
-To change a target, pass `mailboxId`, `confirmed: true` and `expectedCap` equal to the latest `capToday` (0–30). Use `rampEnabled: false` with `dailyCap` (1–30) for a custom target, or `rampEnabled: true` without `dailyCap` to restore 20/day. If the limit changed, read it again and ask for confirmation again.
+To change a target, pass `mailboxId`, `confirmed: true` and `expectedCap` equal to the latest `capToday` (0–50). Use `rampEnabled: false` with `dailyCap` (1–50) for a custom target, or `rampEnabled: true` without `dailyCap` to restore 20/day. Before confirming a target above 30, warn that high volume can harm domain reputation and should only be considered for a fully warmed domain with a strong sending reputation. If the limit changed, read it again and ask for confirmation again.
 
 Both options keep [mailbox readiness and campaign ramp-up](/guides/email/warm-up-and-ramp-up) in place. For example, a mailbox with a target of 25 can have `capToday` of 0 while warming up and 5 on its first sending day.
 
