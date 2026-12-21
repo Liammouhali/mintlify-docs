@@ -1,0 +1,11 @@
+---
+title: 'Change LinkedIn chat ownership'
+openapi: 'POST /prospects/{chatId}/ownership'
+---
+
+Use this for a single conversation in an active Autopilot campaign with Unibox enabled. [Check eligibility](/api-reference/prospects/list-messages) and read the conversation. Confirm the recipient, profile and action with the user.
+
+- `takeover` requires `canTakeOver`. It stops automated LinkedIn and email sends for that conversation. Sync continues. Use the returned `revision` for a separately approved manual reply.
+- `release` requires `canReturnToAutopilot`. The first LinkedIn sync saves messages without replying. Kakiyo can answer later LinkedIn replies and emails received after release. Existing pauses stay in place. Old LinkedIn follow-ups stay off.
+
+Pass `action`, `revision` and `confirmed: true`. Neither action sends a message. For HTTP `409`, check `ownershipReason`, wait for outstanding delivery checks and review the latest history before asking for confirmation again.
