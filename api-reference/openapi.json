@@ -1592,7 +1592,7 @@
                     "ownershipReason": { "type": ["string", "null"] },
                     "revision": { "type": "string", "description": "Opaque conversation revision to pass on POST. Successive manual sends can share a revision." },
                     "historyRevision": { "type": "string", "description": "Changes when the saved LinkedIn history changes, including edits and successful manual sends." },
-                    "requiresTakeover": { "type": "boolean", "description": "Obtain separate consent. Autopilot requires a successful ownership change before sending." },
+                    "requiresTakeover": { "type": "boolean", "deprecated": true, "description": "Always false. Both modes support direct replies." },
                     "eligible": { "type": "boolean" },
                     "reason": { "type": ["string", "null"] },
                     "messageCount": { "type": "integer", "minimum": 0, "description": "Number of messages in the saved LinkedIn history." },
@@ -1611,7 +1611,7 @@
       },
       "post": {
         "summary": "Queue a manual LinkedIn message",
-        "description": "Unibox beta. Send only to an eligible conversation (status 3–6) in an active campaign. Autopilot requires human ownership first. Dispatch can start immediately outside working hours.",
+        "description": "Unibox beta. Send directly to an eligible conversation (status 3–6) in an active campaign. Ownership and campaign mode stay unchanged. Dispatch can start immediately outside working hours.",
         "operationId": "sendLinkedInMessage",
         "requestBody": {
           "required": true,
@@ -1623,8 +1623,7 @@
                 "properties": {
                   "content": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S", "description": "Approved plain text. Web links, emoji and line breaks are allowed. No HTML, SQL statements or code blocks." },
                   "revision": { "type": "string", "minLength": 1, "description": "Copy the current revision from GET on this path." },
-                  "idempotencyKey": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{8,100}$", "description": "Unique per approved message. Reuse only for the identical request if the HTTP response was lost." },
-                  "confirmTakeover": { "type": "boolean", "default": false, "description": "Sequence only: confirm handoff when required. This cannot take over an Autopilot chat." }
+                  "idempotencyKey": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{8,100}$", "description": "Unique per approved message. Reuse only for the identical request if the HTTP response was lost." }
                 }
               }
             }
@@ -1639,7 +1638,7 @@
           "401": { "description": "Invalid or missing API key" },
           "403": { "description": "Workspace or feature access denied" },
           "404": { "description": "Conversation unavailable in this workspace" },
-          "409": { "description": "Request conflicts with the conversation state. Check eligibility, revision and takeover consent." },
+          "409": { "description": "Request conflicts with the conversation state. Check eligibility, revision and delivery status." },
           "429": { "description": "Request or profile limit reached" },
           "default": { "description": "Request failed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
         }
