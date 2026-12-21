@@ -1538,6 +1538,113 @@
         }
       }
     },
+    "/prospects/{chatId}/ownership": {
+      "post": {
+        "summary": "Change LinkedIn chat ownership",
+        "operationId": "setLinkedInChatOwnership",
+        "description": "Unibox beta. Explicitly take over one Autopilot chat or release it for future replies. LinkedIn resumes after a read-only sync. Email replies require receipt after release. Preserves pauses and sync. Never sends a message.",
+        "parameters": [{ "name": "chatId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object", "required": ["action", "confirmed", "revision"],
+            "properties": {
+              "action": { "type": "string", "enum": ["takeover", "release"] },
+              "confirmed": { "type": "boolean", "const": true },
+              "revision": { "type": "string", "minLength": 1 }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/paths/~1prospects~1%7BchatId%7D~1messages/get/responses/200" },
+          "409": { "description": "Ownership, history or send state changed. Read the current state again." },
+          "default": { "description": "Request failed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/prospects/{chatId}/messages": {
+      "parameters": [
+        {
+          "name": "chatId",
+          "in": "path",
+          "required": true,
+          "description": "Top-level conversation id from the campaign prospect list. The nested prospect.id identifies the person.",
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "summary": "List manual LinkedIn messages",
+        "description": "Unibox beta. Check eligibility, the current revision and manual delivery states. For the full conversation history use GET /prospects/{chatId}.",
+        "operationId": "listManualLinkedInMessages",
+        "responses": {
+          "200": {
+            "description": "Manual messages and current conversation state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["conversationMode", "revision", "historyRevision", "requiresTakeover", "handedOff", "canTakeOver", "canReturnToAutopilot", "ownershipReason", "eligible", "reason", "messageCount", "items"],
+                  "properties": {
+                    "conversationMode": { "type": "string", "enum": ["sequence", "autopilot"] },
+                    "handedOff": { "type": "boolean" },
+                    "canTakeOver": { "type": "boolean" },
+                    "canReturnToAutopilot": { "type": "boolean" },
+                    "ownershipReason": { "type": ["string", "null"] },
+                    "revision": { "type": "string", "description": "Opaque conversation revision to pass on POST. Successive manual sends can share a revision." },
+                    "historyRevision": { "type": "string", "description": "Changes when the saved LinkedIn history changes, including edits and successful manual sends." },
+                    "requiresTakeover": { "type": "boolean", "description": "Obtain separate consent. Autopilot requires a successful ownership change before sending." },
+                    "eligible": { "type": "boolean" },
+                    "reason": { "type": ["string", "null"] },
+                    "messageCount": { "type": "integer", "minimum": 0, "description": "Number of messages in the saved LinkedIn history." },
+                    "items": { "type": "array", "maxItems": 20, "description": "Latest manual sends, oldest first.", "items": { "$ref": "#/components/schemas/ManualLinkedInMessage" } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Invalid or missing API key" },
+          "403": { "description": "Workspace or feature access denied" },
+          "404": { "description": "Conversation unavailable in this workspace" },
+          "429": { "description": "Request limit reached" },
+          "default": { "description": "Request failed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      },
+      "post": {
+        "summary": "Queue a manual LinkedIn message",
+        "description": "Unibox beta. Send only to an eligible conversation (status 3–6) in an active campaign. Autopilot requires human ownership first. Dispatch can start immediately outside working hours.",
+        "operationId": "sendLinkedInMessage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["content", "revision", "idempotencyKey"],
+                "properties": {
+                  "content": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S", "description": "Approved plain text. Web links, emoji and line breaks are allowed. No HTML, SQL statements or code blocks." },
+                  "revision": { "type": "string", "minLength": 1, "description": "Copy the current revision from GET on this path." },
+                  "idempotencyKey": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{8,100}$", "description": "Unique per approved message. Reuse only for the identical request if the HTTP response was lost." },
+                  "confirmTakeover": { "type": "boolean", "default": false, "description": "Sequence only: confirm handoff when required. This cannot take over an Autopilot chat." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. Check the returned item's status with GET before reporting delivery. Never retry an unknown outcome.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ManualLinkedInMessage" } } }
+          },
+          "400": { "description": "Invalid request fields" },
+          "401": { "description": "Invalid or missing API key" },
+          "403": { "description": "Workspace or feature access denied" },
+          "404": { "description": "Conversation unavailable in this workspace" },
+          "409": { "description": "Request conflicts with the conversation state. Check eligibility, revision and takeover consent." },
+          "429": { "description": "Request or profile limit reached" },
+          "default": { "description": "Request failed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
     "/prospects/{chatId}/custom-data": {
       "patch": {
         "summary": "Update Conversation customData",
@@ -4653,6 +4760,19 @@
               "benefit": "Updated benefit statement"
             }
           }
+        }
+      },
+      "ManualLinkedInMessage": {
+        "type": "object",
+        "required": ["id", "chatId", "content", "status", "reason", "createdAt", "sentAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "chatId": { "type": "string" },
+          "content": { "type": "string" },
+          "status": { "type": "string", "enum": ["queued", "preparing", "sending", "sent", "review", "unknown", "failed"] },
+          "reason": { "type": ["string", "null"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "sentAt": { "type": ["string", "null"], "format": "date-time" }
         }
       },
       "Prospect": {

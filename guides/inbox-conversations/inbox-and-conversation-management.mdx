@@ -43,8 +43,8 @@ The AI handles conversations, but you can step in at any time to take manual con
 |---|---|
 | AI manages conversation normally | Same behavior as Autopilot |
 | You can pause any conversation | Click Pause to stop AI responses |
-| You reply manually | Write messages yourself for that specific conversation |
-| You resume AI control | Click Resume to hand the conversation back to the AI |
+| You reply with Unibox | Take over one Autopilot conversation or confirm takeover when prompted in Sequence only |
+| You resume AI control | Choose **Return to Autopilot** to hand the chat back. Use **Resume** to lift a separate pause |
 
 **Best for**: High-value prospects, complex sales cycles, or when you're still refining your prompts.
 
@@ -64,16 +64,22 @@ The AI handles conversations, but you can step in at any time to take manual con
 |---|---|
 | **Active** | AI is managing the conversation normally |
 | **Paused** | AI is stopped — you have manual control |
-| **Handed to you** | The prospect replied in a [Sequence only](/guides/core-features/understanding-the-campaigns#sequence-only-mode) campaign. Kakiyo won't reply here. Continue on LinkedIn |
+| **Handed to you** | A [Sequence only](/guides/core-features/understanding-the-campaigns#sequence-only-mode) handoff or manual takeover puts you in charge. Continue on LinkedIn or use Unibox when eligible |
 | **Completed** | Conversation reached a terminal state (qualified, meeting booked) |
 | **Inactive** | Prospect stopped responding after all follow-ups |
 
 ### Taking Manual Control of a Conversation
 
-1. In the **Inbox**, click on the conversation you want to control.
-2. Click the **Pause** button in the conversation view.
-3. The AI immediately stops responding to this conversation.
-4. You can now type and send messages manually.
+For a temporary stop, open a conversation and choose **Pause**. You can resume it later unless it has been handed to you.
+
+**To send a manual LinkedIn reply with Unibox** (off by default):
+
+1. Open an existing LinkedIn conversation in an active campaign. In **Autopilot**, choose **Take over** and confirm. The reply box opens once you have control. Automated LinkedIn and email sends stop for this chat. Messages keep syncing.
+2. Check the profile, recipient and conversation. Write up to 2,000 characters of plain text. Web links, emoji and line breaks are fine. Leave out HTML, SQL statements and code blocks.
+3. Choose **Send**. In **Sequence only**, confirm takeover if prompted. The conversation stays with you even if delivery fails. Your other conversations are unaffected.
+4. Check delivery. Sending can start immediately outside working hours. A busy profile queues the message. The default limit is three manual messages per profile in a rolling 20 minutes, configurable up to five.
+
+If the thread changes, review the latest messages before writing again. Pausing the campaign or changing its mode puts queued messages that haven't been authorized in review. If delivery is **unknown**, Kakiyo requests a read-only check. Check LinkedIn directly and never retry that message.
 
 **When to take manual control:**
 
@@ -86,9 +92,9 @@ The AI handles conversations, but you can step in at any time to take manual con
 
 1. Open the paused conversation in the **Inbox**.
 2. Click the **Resume** button.
-3. The AI picks up the conversation from where it left off, with full context of the conversation history (including your manual messages).
+3. The AI can answer future replies using the saved history. It won't automatically answer messages already synced while paused.
 
-Conversations marked **Handed to you** have no Resume button: they stay with you, even if the campaign goes back to Autopilot.
+For **Handed to you** conversations in an active Autopilot campaign, choose **Return to Autopilot** and confirm. Wait for pending sends and delivery checks to finish first. The first LinkedIn sync saves messages without answering them, including any that arrive before that sync finishes. Kakiyo can answer later LinkedIn replies and emails received after you return the chat. Existing pauses stay in place and old LinkedIn follow-ups stay off. Changing the campaign mode alone leaves the conversation with you.
 
 ---
 

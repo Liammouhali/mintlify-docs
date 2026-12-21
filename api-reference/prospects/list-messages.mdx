@@ -1,0 +1,18 @@
+---
+title: 'List manual LinkedIn messages'
+openapi: 'GET /prospects/{chatId}/messages'
+---
+
+Unibox is off by default. Use a workspace API key with API access and Unibox enabled. For an agency client, the parent workspace must also have Unibox enabled. Use the top-level `id` from the [campaign prospect list](/api-reference/prospects/list) as `chatId`.
+
+In an active **Autopilot** campaign, `takeover_required` means a person must [take over this chat](/api-reference/prospects/ownership) before sending. Check `canTakeOver`, `canReturnToAutopilot` and `ownershipReason`. **Sequence only** can ask for takeover at the first send. `delivery_recheck_pending` means Kakiyo needs to read LinkedIn again. Wait for verification and check LinkedIn directly before sending anything else.
+
+Save the opaque `revision`, then read [the conversation](/api-reference/prospects/details) for the full history. If a second check shows a different `revision` or `historyRevision`, review the new history before approving the message. `messageCount` counts the saved history. `items` contains the latest 20 manual sends, oldest first. Check `eligible`, `reason` and `requiresTakeover` before you [queue a message](/api-reference/prospects/send-message).
+
+| Item status | What to do |
+|---|---|
+| `queued`, `preparing`, `sending` | Wait. Check again using the same item `id`. A busy profile queues your message. |
+| `sent` | Kakiyo confirmed the send. `sentAt` records when it happened. |
+| `review` | The conversation needs review. Read the latest history and get fresh approval before sending a new message. |
+| `unknown` | The message may already be on LinkedIn. **Never retry it.** Check the thread directly. |
+| `failed` | Read `reason` and resolve the problem. The conversation stays with you. |
