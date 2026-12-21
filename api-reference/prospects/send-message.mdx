@@ -1,0 +1,13 @@
+---
+title: 'Queue a manual LinkedIn message'
+openapi: 'POST /prospects/{chatId}/messages'
+---
+
+Send directly in either mode. A manual send leaves Autopilot, pauses and existing handoffs unchanged.
+
+1. [Check the conversation state](/api-reference/prospects/list-messages). Use an established LinkedIn chat (status 3–6) in an active campaign. Check `eligible: true` and use the latest revision.
+2. Confirm the sending profile, recipient and exact plain text with the user. Web links, emoji and line breaks are allowed. Remove HTML, SQL statements and code blocks.
+3. Submit `content` (up to 2,000 characters), the returned `revision` and a unique `idempotencyKey` (8–100 ASCII letters, digits, `_`, `-` or `.`). The revision can stay the same across successive manual sends. Each new message needs its own key.
+4. HTTP `202` means the request was accepted. [Check status](/api-reference/prospects/list-messages) by item `id`. Dispatch can start immediately outside working hours. A busy profile queues the send. The default limit is three manual messages per LinkedIn profile in a rolling 20-minute window, configurable up to five.
+
+If the HTTP response was lost, check the list first. Only repeat the identical request with its original key. Never retry an item marked `unknown`. If the conversation changes, review the new history and revision with the user before any new send.

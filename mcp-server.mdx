@@ -260,6 +260,7 @@ The MCP server provides 130+ tools organized by category. The four Lead Finder t
 | Webhooks | Webhooks is on (default) |
 | CRM integrations | Integrations is on (default) |
 | Sales Navigator tools | Sales Navigator import is on (default) |
+| Manual LinkedIn messages | Unibox (off by default) is enabled and you signed in with OAuth. Ownership changes and sends require `mcp:write` |
 | Email outreach and Mailbox Health | Email outreach (beta) is on for your workspace. Choosing a mailbox, reviewing drafts, requesting a health check and changing the daily target need OAuth |
 | Calendars | Calendar integrations (beta) is on for your workspace. Matching bookings and creating meeting types need OAuth |
 | Lead showcase | Lead showcase (beta) and Campaign actions are on |
@@ -323,7 +324,7 @@ Create and manage outreach campaigns.
 | `pause_campaign` | Stop a campaign from sending messages |
 | `resume_campaign` | Restart a paused campaign |
 
-### Prospects (18 tools)
+### Prospects (20 tools)
 
 Manage leads and conversations. To find new people to contact, use the [Lead Finder tools](#find-leads-from-your-ai-assistant).
 
@@ -347,6 +348,15 @@ Manage leads and conversations. To find new people to contact, use the [Lead Fin
 | `update_conversation_status` | Mark a conversation unqualified, or reopen it |
 | `list_conversation_tags` | Tags used in your inbox |
 | `set_conversation_tags` | Replace a conversation's tags |
+| `list_manual_linkedin_messages` | Check manual sends, eligibility and revision for an existing conversation |
+| `set_linkedin_chat_ownership` | Take over or return one Autopilot conversation after separate confirmation |
+| `send_linkedin_message` | Queue one explicitly approved LinkedIn message in either mode without changing ownership |
+
+**Manual LinkedIn replies (Unibox beta).** Use the top-level `id` from `list_campaign_prospects` as `chatId`. Get the `revision` from `list_manual_linkedin_messages`, then read `get_prospect` for history. Send directly. Never change ownership to send a message. A `review` item with `reason: autopilot_reply` was cancelled because the prospect replied first. Never resend it.
+
+Send only when `eligible` in an active campaign (status 3–6). Use the updated revision. Never switch campaign modes to enable a send. Confirm the recipient, sending profile and exact plain text (up to 2,000 characters, web links and emoji allowed, no HTML, code blocks or SQL statements) before passing `confirmed: true`.
+
+Pass the returned `revision` and a unique `idempotencyKey` (8–100 letters, digits, `_`, `-` or `.`). Manual sends can share a revision. Dispatch can start immediately outside working hours, or queue if the profile is busy. The default is three sends per profile per rolling 20 minutes, configurable up to five. Check the [delivery state](/api-reference/prospects/list-messages) before reporting success. For `review`, reread the thread and get fresh approval. Never retry `unknown`.
 
 <Note>
   Use `customData` for freeform outreach context unique to that lead — for example the intent signal, post they engaged with, or research note that explains why you are contacting them now. The agent injects it into openers, replies, and follow-ups whenever the prompt includes `{{customData}}`.
