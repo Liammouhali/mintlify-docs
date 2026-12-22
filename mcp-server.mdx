@@ -260,7 +260,7 @@ The MCP server provides 130+ tools organized by category. The four Lead Finder t
 | Webhooks | Webhooks is on (default) |
 | CRM integrations | Integrations is on (default) |
 | Sales Navigator tools | Sales Navigator import is on (default) |
-| Manual LinkedIn messages | Unibox (off by default) is enabled and you signed in with OAuth. Ownership changes and sends require `mcp:write` |
+| [Manual LinkedIn messages](#manual-linkedin-replies) | Unibox (off by default) and user OAuth with `mcp:read`. Sending, editing, cancelling and changing ownership also require `mcp:write` and explicit approval |
 | Email outreach and Mailbox Health | Email outreach (beta) is on for your workspace. Choosing a mailbox, reviewing drafts, requesting a health check and changing the daily target need OAuth |
 | Calendars | Calendar integrations (beta) is on for your workspace. Matching bookings and creating meeting types need OAuth |
 | Lead showcase | Lead showcase (beta) and Campaign actions are on |
@@ -324,7 +324,7 @@ Create and manage outreach campaigns.
 | `pause_campaign` | Stop a campaign from sending messages |
 | `resume_campaign` | Restart a paused campaign |
 
-### Prospects (20 tools)
+### Prospects (22 tools)
 
 Manage leads and conversations. To find new people to contact, use the [Lead Finder tools](#find-leads-from-your-ai-assistant).
 
@@ -348,15 +348,28 @@ Manage leads and conversations. To find new people to contact, use the [Lead Fin
 | `update_conversation_status` | Mark a conversation unqualified, or reopen it |
 | `list_conversation_tags` | Tags used in your inbox |
 | `set_conversation_tags` | Replace a conversation's tags |
-| `list_manual_linkedin_messages` | Check manual sends, eligibility and revision for an existing conversation |
+| `list_manual_linkedin_messages` | Check eligibility, revision, delivery status, pacing estimates and which drafts you can manage |
 | `set_linkedin_chat_ownership` | Take over or return one Autopilot conversation after separate confirmation |
 | `send_linkedin_message` | Queue one explicitly approved LinkedIn message in either mode without changing ownership |
+| `update_queued_linkedin_message` | Edit or cancel your own queued message after explicit approval |
 
-**Manual LinkedIn replies (Unibox beta).** Use the top-level `id` from `list_campaign_prospects` as `chatId`. Get the `revision` from `list_manual_linkedin_messages`, then read `get_prospect` for history. Send directly. Never change ownership to send a message. A `review` item with `reason: autopilot_reply` was cancelled because the prospect replied first. Never resend it.
+#### Manual LinkedIn replies
 
-Send only when `eligible` in an active campaign (status 3–6). Use the updated revision. Never switch campaign modes to enable a send. Confirm the recipient, sending profile and exact plain text (up to 2,000 characters, web links and emoji allowed, no HTML, code blocks or SQL statements) before passing `confirmed: true`.
+Use the top-level `id` from `list_campaign_prospects` as `chatId`. Get the current `revision` and `items` from `list_manual_linkedin_messages`, then read `get_prospect` for history. Never change ownership or campaign mode to enable a send.
 
-Pass the returned `revision` and a unique `idempotencyKey` (8–100 letters, digits, `_`, `-` or `.`). Manual sends can share a revision. Dispatch can start immediately outside working hours, or queue if the profile is busy. The default is three sends per profile per rolling 20 minutes, configurable up to five. Check the [delivery state](/api-reference/prospects/list-messages) before reporting success. For `review`, reread the thread and get fresh approval. Never retry `unknown`.
+**Send** only when `eligible` in an active campaign (chat status 3–6). Confirm the recipient, sending profile and exact plain text (up to 2,000 characters, web links and emoji allowed, no HTML, code blocks or SQL statements). Pass `chatId`, `content`, `revision`, `confirmed: true` and a unique `idempotencyKey` (8–100 ASCII letters, digits, `_`, `-` or `.`). Manual sends can share a revision.
+
+**Edit or cancel** with `update_queued_linkedin_message`:
+
+1. Refresh the list. Only the original sender in the same workspace can change an item with `status: queued` and `canManage: true`.
+2. Show the sending profile, recipient, current text, requested action and exact replacement for an edit. Get explicit human approval for this change.
+3. Pass `chatId`, `messageId` (item `id`), `action` (`edit` or `cancel`), `expectedContent` (exact current `item.content`), `revision` and `confirmed: true`. Include `content` only for an edit, where it's required.
+
+An edit preserves the original conversation check, queue position and age. Cancellation leaves the draft in `review` with `reason: cancelled_by_user`. Both actions hold later queued drafts in this chat for review. Call `list_manual_linkedin_messages` again to get the new thread `revision` before making another change.
+
+**Pacing and delivery.** To protect the profile, we recommend 3–4 manual sends per LinkedIn account per rolling 20 minutes (default 3, maximum 4), shared across all chats, Inbox, REST and MCP. Dispatch can start outside working hours. The server queues extras in order even with the dashboard closed, up to 20 outstanding per profile. `estimatedFor` is the earliest pacing estimate (ISO 8601 or `null`). Unstarted drafts move to review after 8 hours.
+
+Check the [delivery state](/api-reference/prospects/list-messages) before reporting success. Verified delivery adds the message to history and delays proactive LinkedIn follow-ups in this chat for 24 hours. AI replies continue where enabled. New inbound messages cancel stale drafts in active Autopilot (`review` with `autopilot_reply`) or hold them for review in paused, handed-off and Sequence only chats. After a conflict, timeout or `unknown` outcome, check the thread with the user. Never retry automatically or resend.
 
 <Note>
   Use `customData` for freeform outreach context unique to that lead — for example the intent signal, post they engaged with, or research note that explains why you are contacting them now. The agent injects it into openers, replies, and follow-ups whenever the prompt includes `{{customData}}`.

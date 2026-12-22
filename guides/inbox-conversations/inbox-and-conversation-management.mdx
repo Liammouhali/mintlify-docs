@@ -76,10 +76,14 @@ For a temporary stop, open a conversation and choose **Pause**. You can resume i
 
 1. Open an existing LinkedIn conversation in an active campaign. The message box is ready in both modes.
 2. Check the profile, recipient and conversation. Write up to 2,000 characters of plain text. Web links, emoji and line breaks are fine. Leave out HTML, SQL statements and code blocks.
-3. Choose **Send**. Autopilot stays on and uses your delivered message in future replies. Existing pauses and handoffs stay in place.
-4. Check delivery. Sending can start immediately outside working hours. A busy profile queues the message. The default limit is three manual messages per profile in a rolling 20 minutes, configurable up to five.
+3. Choose **Send**. Sending can start immediately, even outside working hours. Existing pauses and handoffs stay in place.
+4. Check the conversation for your delivered message. Once Kakiyo verifies delivery, it adds your message to the conversation and delays proactive LinkedIn follow-ups in that chat for 24 hours. If AI replies are enabled, the AI can still answer new messages using the updated history.
 
-If the prospect replies first, **Autopilot** cancels the outdated message and checks the new reply during the next inbox sync. In **Sequence only**, choose **Use as draft** to edit your message before sending. Pausing the campaign or changing its mode puts queued messages that haven't been authorized in review. If delivery is **unknown**, Kakiyo requests a read-only check. Check LinkedIn directly and never retry that message.
+**How the queue works.** To protect your LinkedIn profile, we recommend 3–4 manual messages per rolling 20 minutes (default 3, maximum 4). All chats share that limit across Inbox, REST and MCP. Kakiyo queues extra messages in order and keeps working after you close the dashboard. Each profile can have up to 20 outstanding messages. Any time shown is the earliest estimated start. Drafts that haven't started after 8 hours move to review.
+
+**Edit or cancel** your own message while it's **Queued** in the same workspace. An edit keeps its place and original 8-hour deadline. Inbox labels a cancelled message **Cancelled**. Either action moves later queued drafts in that chat to **Needs review** so you can check whether they still make sense.
+
+**If the prospect replies first**, active Autopilot cancels the outdated draft and checks the reply at the next inbox sync. Paused, handed-off and **Sequence only** chats hold the draft for review. Pausing the campaign or changing its mode also moves drafts awaiting authorization to review. If delivery is **unknown**, Kakiyo requests a read-only check. Check LinkedIn directly and never retry that message.
 
 **When to take manual control:**
 
