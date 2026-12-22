@@ -1574,7 +1574,7 @@
       ],
       "get": {
         "summary": "List manual LinkedIn messages",
-        "description": "Unibox beta. Check eligibility, the current revision and manual delivery states. For the full conversation history use GET /prospects/{chatId}.",
+        "description": "Unibox beta. Check eligibility, revision, pacing estimates and delivery states. REST cannot edit or cancel queued messages. For the full conversation history use GET /prospects/{chatId}.",
         "operationId": "listManualLinkedInMessages",
         "responses": {
           "200": {
@@ -1611,7 +1611,7 @@
       },
       "post": {
         "summary": "Queue a manual LinkedIn message",
-        "description": "Unibox beta. Send directly to an eligible conversation (status 3–6) in an active campaign. Ownership and campaign mode stay unchanged. Dispatch can start immediately outside working hours.",
+        "description": "Unibox beta. Queue a reply in an eligible chat (status 3–6) in an active campaign without changing ownership or mode. Dispatch can start outside working hours. Each LinkedIn account shares a rolling 20-minute limit across all chats, Inbox, REST and MCP (default 3, maximum 4). The server queues extras in order, up to 20 outstanding per profile. Unstarted drafts move to review after 8 hours. Verified sends enter history and delay proactive LinkedIn follow-ups in this chat for 24 hours. AI replies continue where enabled.",
         "operationId": "sendLinkedInMessage",
         "requestBody": {
           "required": true,
@@ -1623,7 +1623,7 @@
                 "properties": {
                   "content": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S", "description": "Approved plain text. Web links, emoji and line breaks are allowed. No HTML, SQL statements or code blocks." },
                   "revision": { "type": "string", "minLength": 1, "description": "Copy the current revision from GET on this path." },
-                  "idempotencyKey": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{8,100}$", "description": "Unique per approved message. Reuse only for the identical request if the HTTP response was lost." }
+                  "idempotencyKey": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{8,100}$", "description": "Unique per approved message. Check status after a lost response. Never resend a pending or uncertain message." }
                 }
               }
             }
@@ -1639,7 +1639,7 @@
           "403": { "description": "Workspace or feature access denied" },
           "404": { "description": "Conversation unavailable in this workspace" },
           "409": { "description": "Request conflicts with the conversation state. Check eligibility, revision and delivery status." },
-          "429": { "description": "Request or profile limit reached" },
+          "429": { "description": "Request limit reached, manual sends disabled by workspace limit, or 20 outstanding messages on this profile (manual_queue_full)." },
           "default": { "description": "Request failed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
         }
       }
@@ -4763,13 +4763,15 @@
       },
       "ManualLinkedInMessage": {
         "type": "object",
-        "required": ["id", "chatId", "content", "status", "reason", "createdAt", "sentAt"],
+        "required": ["id", "chatId", "content", "status", "reason", "createdAt", "sentAt", "estimatedFor", "canManage"],
         "properties": {
           "id": { "type": "string" },
           "chatId": { "type": "string" },
           "content": { "type": "string" },
           "status": { "type": "string", "enum": ["queued", "preparing", "sending", "sent", "review", "unknown", "failed"] },
-          "reason": { "type": ["string", "null"] },
+          "reason": { "type": ["string", "null"], "description": "For review, cancelled_by_user means the sender cancelled the draft; autopilot_reply means active Autopilot cancelled it after a new reply." },
+          "estimatedFor": { "type": ["string", "null"], "format": "date-time", "description": "Earliest estimated start under profile pacing, or null. Delivery may be later." },
+          "canManage": { "type": "boolean", "description": "Always false for REST API keys. Only the originating user in the same workspace can edit or cancel a queued message through Inbox or OAuth MCP." },
           "createdAt": { "type": "string", "format": "date-time" },
           "sentAt": { "type": ["string", "null"], "format": "date-time" }
         }

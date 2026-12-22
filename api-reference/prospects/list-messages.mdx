@@ -9,10 +9,14 @@ Both modes support direct sends. `reply_sync_pending` means a new prospect reply
 
 Save the opaque `revision`, then read [the conversation](/api-reference/prospects/details) for the full history. If a second check shows a different `revision` or `historyRevision`, review the new history before approving the message. `messageCount` counts the saved history. `items` contains the latest 20 manual sends, oldest first. Check `eligible` and `reason` before you [queue a message](/api-reference/prospects/send-message).
 
+`estimatedFor` is the earliest time pacing allows a queued send (ISO 8601 or `null`), with no guarantee of delivery. `canManage` is always `false` with a REST API key. Only the user who queued a message in the same workspace can edit or cancel it while `queued`, through Inbox or [OAuth MCP](/mcp-server#manual-linkedin-replies). REST has no edit or cancel endpoint.
+
 | Item status | What to do |
 |---|---|
 | `queued`, `preparing`, `sending` | Wait. Check again using the same item `id`. A busy profile queues your message. |
 | `sent` | Kakiyo confirmed the send. `sentAt` records when it happened. |
-| `review` | `autopilot_reply` means cancelled because the prospect replied first. Never resend it. Otherwise review the latest history and get fresh approval. |
+| `review` | `autopilot_reply` means active Autopilot cancelled a stale draft after a new reply. `cancelled_by_user` means the sender cancelled it. Never resend either. For other drafts, read the latest history and get fresh approval. |
 | `unknown` | The message may already be on LinkedIn. **Never retry it.** Check the thread directly. |
 | `failed` | Read `reason` and resolve the problem. |
+
+A new reply in a paused, handed-off or Sequence only chat holds stale drafts for review. Editing or cancelling a draft also puts later queued drafts in that chat in review (`previous_message_changed`).
