@@ -412,11 +412,15 @@ Watch LinkedIn profiles and company pages and route the people who engage to you
 |------|-------------|
 | `get_monitors_overview` / `update_monitor_settings` | On/off, your ICP and minimum fit score, feed summary |
 | `list_monitor_sources` / `add_monitor_sources` / `update_monitor_source` | Watched profiles and companies; add, pause, resume or rename |
-| `list_monitor_rules` / `create_monitor_rule` / `update_monitor_rule` / `reorder_monitor_rules` / `preview_monitor_rule` | Routing rules (who goes to which campaign or group) |
+| `list_monitor_rules` / `create_monitor_rule` / `update_monitor_rule` / `reorder_monitor_rules` / `preview_monitor_rule` | Route leads to a campaign or group. Previews show matches before capacity checks. |
 | `replay_monitor_rules` | Apply the rules to the last 14 days of engagement |
 | `list_monitor_feed` / `add_monitor_leads` | People who engaged, and sending them to a campaign or group |
 | `list_monitor_posts` | The watched posts people engaged with, each once, with full text, publish date, likes, comments and images; filter by source, date or lead magnet |
 | `list_lead_magnets` / `create_lead_magnet` / `update_lead_magnet` / `list_own_posts` | Resources the AI shares with people who comment on your posts |
+
+**When a campaign or group fills up**, leads wait by default (`when_full: "wait"`). Set `when_full: "next_rule"` on `create_monitor_rule` or `update_monitor_rule` to try later rules in order. Each rule still checks its own conditions and ideal customer profile. A full rule set to `wait` stops the search.
+
+For example, put a specialist campaign first and a broader group second. Turn on **Try the next rule when full** for the first rule. If the group can't accept the lead, the lead waits on the original rule until space opens or the 30-day window ends. Paused or unavailable targets and failed imports never trigger this option.
 
 ### Campaign actions (4 tools)
 
